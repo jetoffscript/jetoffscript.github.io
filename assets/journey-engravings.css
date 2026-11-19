@@ -1,0 +1,45 @@
+#journey .tc-timeline__item {
+  position: relative;
+}
+#journey .tc-timeline__content {
+  position: relative;
+}
+.journey-engraving {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .28;
+  mask-image: linear-gradient(transparent, black 15%, black 82%, transparent);
+}
+.journey-engraving::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: var(--anchor);
+  width: var(--size);
+  aspect-ratio: 1;
+  transform: translate(-50%, var(--focus));
+  background-position: var(--cell);
+  background-size: 300% 200%;
+  background-repeat: no-repeat;
+}
+html:not(.jet-js) .journey-engraving::before,
+#journey[data-opened] .journey-engraving::before {
+  background-image: url("./images/journey-engravings.webp");
+}
+.tc-timeline__item:nth-child(1) .journey-engraving { --cell: 0% 0%; --size: 64cqw; --anchor: 51%; --focus: calc(-48% - 14px); opacity: .21; }
+/* Soften the gate's signboard and crossbeams behind the opening paragraph. */
+.tc-timeline__item:first-child .journey-engraving::before {
+  mask-image: linear-gradient(black 35%, rgb(0 0 0 / 42%) 49%, rgb(0 0 0 / 42%) 60%, black 74%);
+}
+.tc-timeline__item:nth-child(2) .journey-engraving { --cell: 50% 0%; --size: 50cqw; --anchor: 86%; --focus: -40%; }
+.tc-timeline__item:nth-child(3) .journey-engraving { --cell: 100% 0%; --size: 58cqw; --anchor: 76%; --focus: -61%; }
+.tc-timeline__item:nth-child(4) .journey-engraving { --cell: 0% 100%; --size: 58cqw; --anchor: 36%; --focus: -48%; }
+.tc-timeline__item:nth-child(5) .journey-engraving { --cell: 50% 100%; --size: 74cqw; --anchor: 58%; --focus: -49%; }
+[data-theme="dark"] .journey-engraving { filter: invert(1); mix-blend-mode: screen; opacity: .22; }
+@media (max-width: 660px) {
+  .journey-engraving::before { width: calc(var(--size) * 1.5); }
+}
