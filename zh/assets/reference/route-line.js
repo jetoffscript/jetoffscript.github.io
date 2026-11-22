@@ -93,7 +93,42 @@ const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
 		}));
 		jet.append(facets);
 		plane.append(jet);
-		rider.append(plane);
+		const bank = make('g', { class: 'tc-route__bank' });
+		bank.append(plane);
+		rider.append(bank);
+
+		const hoverMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+		let pointer = null;
+		let bankFrame = 0;
+		const updateBank = () => {
+			bankFrame = 0;
+			let angle = 0;
+			if (pointer && wide.matches && hoverMotion.matches && rider.style.opacity === '1') {
+				const origin = rider.getScreenCTM();
+				if (origin) {
+					const dx = pointer.x - origin.e;
+					const dy = pointer.y - origin.f;
+					const proximity = Math.max(0, 1 - Math.hypot(dx, dy) / 100);
+					const heading = rotation * Math.PI / 180;
+					const lateral = dy * Math.cos(heading) - dx * Math.sin(heading);
+					angle = 15 * proximity * Math.tanh(lateral / 12);
+				}
+			}
+			bank.style.transform = 'rotate(' + angle.toFixed(2) + 'deg)';
+		};
+		const queueBank = () => {
+			if (!bankFrame) bankFrame = requestAnimationFrame(updateBank);
+		};
+		const resetBank = () => { pointer = null; queueBank(); };
+		window.addEventListener('pointermove', event => {
+			if (event.pointerType !== 'mouse' || !hoverMotion.matches || !wide.matches) return;
+			pointer = { x: event.clientX, y: event.clientY };
+			queueBank();
+		}, { passive: true });
+		document.documentElement.addEventListener('pointerleave', resetBank);
+		window.addEventListener('blur', resetBank);
+		hoverMotion.addEventListener('change', resetBank);
+		wide.addEventListener('change', resetBank);
 		svg.append(ghost, glow, line, markers, rider);
 		root.append(svg);
 
@@ -260,6 +295,7 @@ const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
 			rider.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y - 2).toFixed(1)})`);
 			plane.setAttribute('transform', `rotate(${rotation.toFixed(2)})`);
 			rider.style.opacity = len > 1 && len < total - 1 ? '1' : '0';
+			if (pointer) queueBank();
 			cpLengths.forEach((cpLen, i) => {
 				const passed = len >= cpLen - 2;
 				cpDots[i]?.classList.toggle('is-passed', passed);
